@@ -1,0 +1,10 @@
+{
+  "name": "devflow-workbench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first development workspace for project review, task planning, and release notes.",
+  "scripts": { "start": "node server.mjs", "test": "node --test" },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}
