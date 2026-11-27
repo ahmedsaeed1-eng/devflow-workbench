@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="DevFlow Workbench"><defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="#18283b"/><stop offset="1" stop-color="#0c1728"/></linearGradient><linearGradient id="a" x2="1" y2="1"><stop stop-color="#78e3d2"/><stop offset="1" stop-color="#4f8dff"/></linearGradient></defs><rect x="4" y="4" width="152" height="152" rx="34" fill="url(#b)" stroke="#35526b" stroke-width="2"/><path d="M35 46h90v68H35z" fill="none" stroke="#637c97" stroke-width="5" stroke-linejoin="round"/><path d="M35 65h90M66 65v49" stroke="#637c97" stroke-width="4"/><circle cx="47" cy="56" r="3" fill="#78e3d2"/><circle cx="57" cy="56" r="3" fill="#4f8dff"/><path d="m81 86 10 10 20-24M46 79h9M46 89h9M46 99h9" fill="none" stroke="url(#a)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title">
+<title id="title">DevFlow Workbench symbol</title>
+<rect x="6" y="6" width="148" height="148" rx="34" fill="#10242C" stroke="#34545A" stroke-width="2"/>
+<path d="M38 38h30v30H38zM38 92h30v30H38z" rx="5" fill="#183D40" stroke="#80D9C4" stroke-width="4"/>
+<path d="M67 53h19c15 0 22 11 22 27s-7 27-22 27H68" fill="none" stroke="#80D9C4" stroke-width="5" stroke-linecap="round"/>
+<path d="m86 80 13 13 25-28" stroke="#F2C878" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
