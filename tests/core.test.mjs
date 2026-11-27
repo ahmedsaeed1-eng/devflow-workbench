@@ -25,3 +25,10 @@ test('Markdown exports review information and protects code fences',()=>{
  const p=newProject('A [demo]');p.tasks.push({text:'Ship',state:'done'});p.notes.push({text:'A note with ``` in it.'});p.tests.push({text:'actual content',outcome:'fail'});p.diff='@@ -1 +1 @@\n-old\n+new';
  const md=markdown(p);assert.match(md,/Ship \(done\)/);assert.match(md,/####? FAIL|### FAIL/);assert.match(md,/````\nA note/);assert.match(md,/Files: 1/);
 });
+
+test('plain multi-file diffs do not count file headers as changes and preserve context whitespace',()=>{
+ const diff='--- old/a\n+++ new/a\n@@ -1 +1 @@\n-old\n+new\n--- old/b\n+++ new/b\n@@ -1,2 +1,2 @@\n-x\n+y\n ';
+ assert.deepEqual(summarizeDiff(diff),{files:2,added:2,removed:2,hunks:2,lines:11});
+ const p=newProject('Diff');p.diff=diff;
+ assert.equal(readState(JSON.stringify({projects:[p]})).projects[0].diff,diff);
+});
