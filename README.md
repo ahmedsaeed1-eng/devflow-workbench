@@ -1,22 +1,12 @@
-<div align="center">
-  <img src="assets/logo.svg" width="135" height="135" alt="DevFlow Workbench logo" />
-  <h1>DevFlow Workbench</h1>
-  <p><strong>Your release workflow, organized in one local workspace.</strong></p>
-  <p>Review source, plan tasks, record test evidence and export a release-ready review report.</p>
-  <p>
-    <a href="package.json"><img src="https://img.shields.io/badge/version-0.1.0-4285f4?style=flat-square" alt="Version 0.1.0"/></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-238636?style=flat-square" alt="MIT license"/></a>
-    <a href="#quick-start"><img src="https://img.shields.io/badge/Node.js-20%2B-43853d?logo=nodedotjs&amp;logoColor=white&amp;style=flat-square" alt="Requires Node.js 20 or newer"/></a>
-    <a href="#privacy-and-scope"><img src="https://img.shields.io/badge/mode-local%20only-1e9e91?style=flat-square" alt="Local only"/></a>
-    <a href="#features"><img src="https://img.shields.io/badge/languages-English%20%7C%20Arabic-7745b6?style=flat-square" alt="English and Arabic"/></a>
-  </p>
-  <p><a href="#quick-start"><img src="https://img.shields.io/badge/QUICK_START-6d28d9?style=for-the-badge" alt="Quick start"/></a>
-  <a href="#features"><img src="https://img.shields.io/badge/FEATURES-2563eb?style=for-the-badge" alt="Features"/></a>
-  <a href="#testing"><img src="https://img.shields.io/badge/TESTING-059669?style=for-the-badge" alt="Testing"/></a></p>
-  <p><a href="#features">Features</a> · <a href="#quick-start">Installation</a> · <a href="#workflow">Workflow</a> · <a href="#privacy-and-scope">Privacy</a> · <a href="#testing">Testing</a></p>
-</div>
+# DevFlow Workbench
 
----
+![DevFlow Workbench local release pipeline](assets/workspace-map.svg)
+
+> **Version 0.1.0** · MIT license · Node.js 20+ · Local browser workspace
+
+**Inspect. Plan. Review. Export.** A release-review workspace that keeps source files read-only and organizes your own notes, task status and test evidence.
+
+[Start the workspace](#quick-start) · [Review workflow](#workflow) · [Privacy](#privacy-and-scope) · [Testing](#testing)
 
 ## Overview
 
