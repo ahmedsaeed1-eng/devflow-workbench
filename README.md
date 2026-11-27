@@ -54,7 +54,9 @@ Set the environment variable `PORT` to use a different local port.
    is read-only. Reattach the folder after reloading the application.
 2. Add work items and move them among **To do**, **In progress** and **Done**.
 3. Paste a unified diff that you have reviewed for confidential data, then save
-   it and add review notes. DevFlow summarizes ordinary unified diffs only;
+   it and add review notes. Unsaved diff drafts stay in the current session,
+   separately for each workspace; save before reloading or exporting. DevFlow
+   summarizes ordinary unified diffs only;
    binary changes or nonstandard formats may not be summarized accurately.
 4. Record the actual results of tests run separately. Mark unverified results as
    such. The application does not run or verify tests on your behalf.
@@ -83,6 +85,7 @@ Set the environment variable `PORT` to use a different local port.
 The unit and server entry-point tests require no dependencies:
 
 ```bash
+npm run check
 npm test
 ```
 
@@ -100,9 +103,9 @@ exercises project creation, task status, diff and note capture, test evidence,
 explicit folder selection, text preview, export, persistence, RTL and
 responsive viewports.
 
-The initial release was verified with five Node tests and an end-to-end
+The current source was verified with six Node tests and an end-to-end
 Chromium smoke test in Linux. Windows and macOS have not yet been separately
-tested. The CI workflow runs the Node tests; any future status reflects the
+tested. The CI workflow runs syntax checks and Node tests; any future status reflects the
 actual workflow execution, not an assumed result.
 
 ## License
