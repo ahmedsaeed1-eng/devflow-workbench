@@ -4,6 +4,7 @@ export const LIMITS = Object.freeze({ projects: 50, files: 2500, textBytes: 2621
 const PRIVATE = /(^|\/)(\.git|node_modules|vendor|dist|build|__pycache__|\.next|\.cache|\.venv)(\/|$)|(^|\/)(\.env(?:\..*)?|.*\.(?:pem|key|p12|pfx|kdbx)|id_[^/]+|credentials(?:\.[^/]+)?|secrets(?:\.[^/]+)?)(\/|$)/i;
 const TEXT_EXT = /\.(?:txt|md|markdown|js|jsx|mjs|cjs|ts|tsx|json|html|css|scss|less|py|rs|go|java|kt|swift|c|cc|cpp|h|hpp|cs|rb|php|sh|yaml|yml|toml|xml|sql|ini|cfg|dart|vue|svelte|gitignore)$/i;
 export function cleanText(v, n=LIMITS.text) { return typeof v === 'string' ? v.slice(0,n).trim() : ''; }
+export function cleanDiff(v) { return typeof v === 'string' ? v.slice(0,LIMITS.text) : ''; }
 export function makeId() { return globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2); }
 export function newProject(name) { return {id:makeId(), name:cleanText(name,80)||'Untitled project', createdAt:new Date().toISOString(),tasks:[],notes:[],tests:[],diff:''}; }
 export function safePath(value) {
@@ -31,14 +32,24 @@ export function canPreview(path,size) {
   return Boolean(safePath(path))&&Number.isFinite(size)&&size>=0&&size<=LIMITS.textBytes&&(TEXT_EXT.test(path)||/(?:^|\/)(?:README|LICENSE|Makefile|Dockerfile|\.gitignore)$/i.test(path));
 }
 export function summarizeDiff(value) {
-  const text=cleanText(value);let files=0,added=0,removed=0,hunks=0;let current=false;
+  const text=cleanDiff(value);let files=0,added=0,removed=0,hunks=0;
+  let oldLeft=0,newLeft=0,gitHeader=false,plainHeader=false;
   for(const line of text.split(/\r?\n/)) {
-    if(line.startsWith('diff --git ')){files++;current=false;}
-    else if(line.startsWith('@@')){hunks++;current=true;}
-    else if(current&&line.startsWith('+'))added++;
-    else if(current&&line.startsWith('-'))removed++;
+    if(oldLeft>0||newLeft>0){
+      if(line.startsWith('+')&&newLeft>0){added++;newLeft--;continue;}
+      if(line.startsWith('-')&&oldLeft>0){removed++;oldLeft--;continue;}
+      if(line.startsWith(' ')&&oldLeft>0&&newLeft>0){oldLeft--;newLeft--;continue;}
+      if(line.startsWith('\\ No newline at end of file'))continue;
+      oldLeft=newLeft=0;
+    }
+    if(line.startsWith('diff --git ')){files++;gitHeader=true;plainHeader=false;}
+    else if(line.startsWith('--- ')){plainHeader=true;}
+    else if(line.startsWith('+++ ')&&plainHeader){if(!gitHeader)files++;plainHeader=false;}
+    else {
+      const match=line.match(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/);
+      if(match){hunks++;oldLeft=Number(match[2]??1);newLeft=Number(match[4]??1);if(!files)files=1;}
+    }
   }
-  if(!files&&hunks)files=1;
   return {files,added,removed,hunks,lines:text?text.split(/\r?\n/).length:0};
 }
 export function readState(raw) {
@@ -47,7 +58,7 @@ export function readState(raw) {
     if(!v || typeof v!=='object'||!Array.isArray(v.projects))throw Error('Invalid');
     const projects=v.projects.slice(0,LIMITS.projects).filter(p=>p&&typeof p.id==='string').map(p=>({
       id:p.id,name:cleanText(p.name,80)||'Untitled project',createdAt:cleanText(p.createdAt,40),
-      tasks:normalize(p.tasks,'task'),notes:normalize(p.notes,'note'),tests:normalize(p.tests,'test'),diff:cleanText(p.diff)
+      tasks:normalize(p.tasks,'task'),notes:normalize(p.notes,'note'),tests:normalize(p.tests,'test'),diff:cleanDiff(p.diff)
     }));
     return {locale:v.locale==='ar'?'ar':'en',projects,activeId:projects.some(p=>p.id===v.activeId)?v.activeId:(projects[0]?.id||null)};
   } catch {return {locale:'en',projects:[],activeId:null};}
