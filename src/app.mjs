@@ -1,4 +1,4 @@
-import {STORAGE_KEY,LIMITS,TASK_STATES,makeId,newProject,readState,indexFiles,summarizeDiff,markdown,progress,cleanText} from './core.mjs';
+import {STORAGE_KEY,LIMITS,TASK_STATES,makeId,newProject,readState,indexFiles,summarizeDiff,markdown,progress,cleanText,cleanDiff} from './core.mjs';
 const en={
 local:'Local only',export:'Export review',projects:'PROJECTS',newProject:'New project',import:'Import folder',workspace:'WORKSPACE',overview:'Overview',files:'Files',tasks:'Tasks',review:'Review',tests:'Test evidence',privacy:'Your work stays in this browser.',noexec:'No account. No executing code.',welcomeTag:"YOUR IDE'S QUIET COMPANION",welcome:'Bring clarity to your next release.',welcomesub:'Organize your development projects, read code, capture review notes and test results — all from one local workspace.',demo:'Try sample workspace',feature1:'Read-only files',feature1sub:'Preview source without changing it.',feature2:'Track progress',feature2sub:'Keep tasks in a clear, actionable list.',feature3:'Release review',feature3sub:'Record decisions and test evidence.',workspaceLower:'Workspace',activeProject:'ACTIVE PROJECT',deleteProject:'Remove project',taskProgress:'Task completion',openTasks:'Open tasks',tasksRemaining:'Still in progress or planned',filesInView:'Imported files',sessionOnly:'Current browser session',testRecords:'Test records',manualEvidence:'Manually recorded evidence',nextTasks:'Next tasks',viewAll:'View all ↗',releaseReview:'Review snapshot',openReview:'Open review ↗',fileBrowser:'File browser',fileHint:'Read-only, explicitly selected files. Sensitive file names and common generated folders are excluded.',attachFolder:'Attach folder',filterFiles:'Filter files',search:'Search path…',filePreview:'File preview',readonly:'READ ONLY',taskBoard:'Task board',taskHint:'Plan, prioritize and move your work forward.',newTask:'New task',taskPlaceholder:'What needs to be done?',addTask:'Add task',todo:'To do',doing:'In progress',done:'Done',reviewTitle:'Review changes',reviewHint:'Paste a unified diff from your project. DevFlow never executes or applies it.',importDiff:'Import diff',manual:'MANUAL',diffLabel:'Unified diff',diffPlaceholder:'Paste git diff output here…',saveDiff:'Save diff',clear:'Clear',notes:'Review notes',noteLabel:'Review note',notePlaceholder:'Capture a decision, issue, or follow-up…',addNote:'Add note',testTitle:'Test evidence',testHint:'Keep a record of tests you ran yourself. Outcomes are user-reported, not verified automatically.',outcome:'Outcome',pass:'Passed',fail:'Failed',unknown:'Not verified',output:'Test summary or output',testPlaceholder:'Paste test result or summary…',addTest:'Record evidence',projectName:'Project name',cancel:'Cancel',create:'Create project',removeTitle:'Remove this workspace?',removeHint:'Saved tasks, notes, diff and tests will be removed locally. Source files are not affected.',removeConfirm:'Remove workspace',none:'No items yet.',noFiles:'No folder attached. Select a folder to browse it for this session only.',noPreview:'Select a supported text file to preview it.',unsupported:'This file is not supported for text preview or exceeds 256 KiB.',readError:'The selected file could not be read.',binary:'The selected file appears to contain binary data.',noResults:'No matching files.',remove:'Remove',moveTask:'Task status',fileCount:'files',skipCount:'excluded',created:'Created',saved:'Changes saved locally.',saveError:'Browser storage is unavailable or full. Export your work before leaving.',removed:'Workspace removed.',exported:'Review report exported.',maxProjects:'Maximum project limit reached.',maxItems:'Maximum item limit reached.',diffFiles:'changed files',diffAdded:'added',diffRemoved:'removed',reviewNotes:'review notes',testEvidence:'test records',taskStatus:'Task status',fileSummary:'Session files are not persisted.',sampleProject:'Sample · Dashboard release',sampleTask1:'Check responsive layouts',sampleTask2:'Review keyboard navigation',sampleTask3:'Update release notes',sampleNote:'Review keyboard navigation before the next release.',sampleTest:'Example only: manually run your own tests before recording a result.',sample:'Sample workspace created.',attached:'Folder attached.',preview:'Preview',noProjects:'Create a workspace to get started.'
 };
@@ -10,6 +10,7 @@ let state;
 try{state=readState(localStorage.getItem(STORAGE_KEY));}catch{state=readState(null);}
 let page='overview', attachMode=false, currentEntry=null, currentToken=0;
 const sessionFiles=new Map();
+const diffDrafts=new Map();
 const t=k=>(state.locale==='ar'?ar:en)[k]||en[k]||k;
 const active=()=>state.projects.find(p=>p.id===state.activeId)||null;
 function element(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
@@ -82,7 +83,7 @@ function renderTasks(p){
  }
 }
 function renderReview(p){
- $('diffText').value=p.diff;$('diffStats').textContent=diffStatText(p.diff);renderRecords(p.notes,$('noteList'),p,'notes');
+ $('diffText').value=diffDrafts.get(p.id)??p.diff;$('diffStats').textContent=diffStatText($('diffText').value);renderRecords(p.notes,$('noteList'),p,'notes');
 }
 function diffStatText(v){const d=summarizeDiff(v);return d.files+' '+t('diffFiles')+' · +'+d.added+' / −'+d.removed;}
 function renderTests(p){renderRecords(p.tests,$('testList'),p,'tests');}
@@ -98,16 +99,16 @@ function openProjectDialog(){$('projectName').value='';$('projectDialog').showMo
 $('newProject').onclick=openProjectDialog;$('emptyNew').onclick=openProjectDialog;$('cancelProject').onclick=()=>$('projectDialog').close();
 $('projectForm').onsubmit=e=>{e.preventDefault();if(create($('projectName').value))$('projectDialog').close();};
 $('deleteProject').onclick=()=>$('removeDialog').showModal();$('cancelRemove').onclick=()=>$('removeDialog').close();
-$('removeForm').onsubmit=e=>{e.preventDefault();const p=active();if(!p)return;state.projects=state.projects.filter(x=>x.id!==p.id);sessionFiles.delete(p.id);state.activeId=state.projects[0]?.id||null;currentEntry=null;currentToken++;page='overview';$('removeDialog').close();save(t('removed'));render();};
+$('removeForm').onsubmit=e=>{e.preventDefault();const p=active();if(!p)return;state.projects=state.projects.filter(x=>x.id!==p.id);sessionFiles.delete(p.id);diffDrafts.delete(p.id);state.activeId=state.projects[0]?.id||null;currentEntry=null;currentToken++;page='overview';$('removeDialog').close();save(t('removed'));render();};
 $('import').onclick=()=>chooseFolder(false);$('emptyImport').onclick=()=>chooseFolder(false);$('attachFolder').onclick=()=>chooseFolder(true);
 $('search').oninput=renderFileList;
 $('locale').onclick=()=>{state.locale=state.locale==='en'?'ar':'en';save();render();};
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 $('taskForm').onsubmit=e=>{e.preventDefault();if(addItem('tasks',$('taskText').value,{state:'todo'}))$('taskText').value='';};
-$('diffText').oninput=e=>$('diffStats').textContent=diffStatText(e.target.value);
-$('diffForm').onsubmit=e=>{e.preventDefault();const p=active();if(!p)return;p.diff=cleanText($('diffText').value);save(t('saved'));render();};
-$('clearDiff').onclick=()=>{const p=active();if(!p)return;p.diff='';save(t('saved'));render();};
+$('diffText').oninput=e=>{const p=active();if(p)diffDrafts.set(p.id,cleanDiff(e.target.value));$('diffStats').textContent=diffStatText(e.target.value);};
+$('diffForm').onsubmit=e=>{e.preventDefault();const p=active();if(!p)return;p.diff=cleanDiff($('diffText').value);diffDrafts.delete(p.id);save(t('saved'));render();};
+$('clearDiff').onclick=()=>{const p=active();if(!p)return;p.diff='';diffDrafts.delete(p.id);save(t('saved'));render();};
 $('noteForm').onsubmit=e=>{e.preventDefault();if(addItem('notes',$('noteText').value))$('noteText').value='';};
 $('testForm').onsubmit=e=>{e.preventDefault();if(addItem('tests',$('testText').value,{outcome:$('testOutcome').value})){$('testText').value='';$('testOutcome').value='unknown';}};
 $('export').onclick=()=>{const p=active();if(!p)return;const blob=new Blob([markdown(p)],{type:'text/markdown;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='devflow-review.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);showStatus(t('exported'));};
