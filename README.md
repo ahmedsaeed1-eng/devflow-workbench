@@ -4,6 +4,8 @@
 
 > **Version 0.1.0** · MIT license · Node.js 20+ · Local browser workspace
 
+[![GitHub stars](https://img.shields.io/github/stars/ahmedsaeed1-eng/devflow-workbench?style=flat&logo=github&label=Stars)](https://github.com/ahmedsaeed1-eng/devflow-workbench/stargazers)
+
 **Inspect. Plan. Review. Export.** A release-review workspace that keeps source files read-only and organizes your own notes, task status and test evidence.
 
 [Start the workspace](#quick-start) · [Review workflow](#workflow) · [Privacy](#privacy-and-scope) · [Testing](#testing)
