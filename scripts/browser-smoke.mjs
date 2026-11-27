@@ -21,7 +21,7 @@ try{
  await p.getByLabel('Task status: Review accessibility').selectOption('done');
  assert.equal(await p.locator('#doneCount').textContent(),'1');
  await p.getByRole('button',{name:'Review',exact:true}).click();await p.locator('#diffText').fill('diff --git a/a b/a\n--- a/a\n+++ b/a\n@@ -1 +1 @@\n-old\n+new');await p.getByRole('button',{name:'Save diff'}).click();assert.match(await p.locator('#diffStats').textContent(),/1 changed files · \+1 \/ −1/);
- await p.locator('#noteText').fill('Needs a second review.');await p.getByRole('button',{name:'Add note'}).click();
+ const draft='@@ -1,2 +1,2 @@\n-old\n+new\n ';await p.locator('#diffText').fill(draft);await p.locator('#noteText').fill('Needs a second review.');await p.getByRole('button',{name:'Add note'}).click();assert.equal(await p.locator('#diffText').inputValue(),draft);await p.getByRole('button',{name:'Save diff'}).click();
  await p.getByRole('button',{name:'Test evidence',exact:true}).click();await p.getByLabel('Outcome').selectOption('pass');await p.locator('#testText').fill('Unit tests: 3 passed');await p.getByRole('button',{name:'Record evidence'}).click();assert.match(await p.locator('#testList').textContent(),/Unit tests: 3 passed/);
  await fs.mkdir(path.join(tmp,'fixture','src'),{recursive:true});await fs.writeFile(path.join(tmp,'fixture','src','app.js'),'console.log("read only");');await fs.writeFile(path.join(tmp,'fixture','.env'),'excluded');
  await p.getByRole('button',{name:'Files',exact:true}).click();
