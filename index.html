@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DevFlow Workbench</title><link rel="icon" href="/assets/logo.svg"><link rel="stylesheet" href="/src/styles.css"></head>
+<body>
+<header class="topbar">
+<a class="brand" href="/" aria-label="DevFlow Workbench"><img src="/assets/logo.svg" alt=""><span>DevFlow <b>Workbench</b><small>LOCAL DEVELOPER SPACE</small></span></a>
+<div class="top-right"><span class="local"><i></i><span data-i="local">Local only</span></span><button id="locale" class="ghost" type="button">العربية</button><button id="export" type="button" class="primary" disabled><span aria-hidden="true">↓</span> <span data-i="export">Export review</span></button></div>
+</header>
+<div class="workspace">
+<aside class="sidebar">
+<div class="side-heading"><span data-i="projects">PROJECTS</span><button id="newProject" type="button" class="square" data-label="newProject" aria-label="New project">+</button></div>
+<div id="projects" class="projects"></div>
+<button id="import" type="button" class="import"><span aria-hidden="true">⊞</span><span data-i="import">Import folder</span></button>
+<input id="folder" type="file" webkitdirectory multiple hidden aria-label="Import folder">
+<div class="side-heading workflow" data-i="workspace">WORKSPACE</div>
+<nav id="nav" aria-label="Workspace">
+<button type="button" data-page="overview" class="active"><span aria-hidden="true">▦</span><span data-i="overview">Overview</span></button>
+<button type="button" data-page="files"><span aria-hidden="true">▱</span><span data-i="files">Files</span></button>
+<button type="button" data-page="tasks"><span aria-hidden="true">☑</span><span data-i="tasks">Tasks</span></button>
+<button type="button" data-page="review"><span aria-hidden="true">⇄</span><span data-i="review">Review</span></button>
+<button type="button" data-page="tests"><span aria-hidden="true">◉</span><span data-i="tests">Test evidence</span></button>
+</nav>
+<div class="side-footer"><span class="lock-mark">◆</span><div data-i="privacy">Your work stays in this browser.</div><small data-i="noexec">No account. No executing code.</small></div>
+</aside>
+<main id="main" tabindex="-1">
+<section id="empty" class="empty">
+<div class="hero-icon"><img src="/assets/logo.svg" alt=""></div>
+<div class="eyebrow" data-i="welcomeTag">YOUR IDE'S QUIET COMPANION</div>
+<h1 data-i="welcome">Bring clarity to your next release.</h1>
+<p data-i="welcomesub">Organize your development projects, read code, capture review notes and test results — all from one local workspace.</p>
+<div class="empty-actions"><button id="emptyNew" class="primary" type="button" data-i="newProject">New project</button><button id="emptyImport" class="secondary" type="button" data-i="import">Import folder</button><button id="demo" class="ghost" type="button" data-i="demo">Try sample workspace</button></div>
+<div class="welcome-grid">
+<article><span>▱</span><b data-i="feature1">Read-only files</b><p data-i="feature1sub">Preview source without changing it.</p></article>
+<article><span>☑</span><b data-i="feature2">Track progress</b><p data-i="feature2sub">Keep tasks in a clear, actionable list.</p></article>
+<article><span>⇄</span><b data-i="feature3">Release review</b><p data-i="feature3sub">Record decisions and test evidence.</p></article>
+</div>
+</section>
+<section id="projectView" hidden>
+<div class="breadcrumbs"><span data-i="workspaceLower">Workspace</span><span> / </span><span id="crumb"></span></div>
+<div class="page-heading"><div><div class="eyebrow" data-i="activeProject">ACTIVE PROJECT</div><h1 id="heading"></h1><p id="subtitle"></p></div><button id="deleteProject" type="button" class="quiet-danger" data-i="deleteProject">Remove project</button></div>
+<section id="overview" class="page">
+<div class="metric-grid">
+<article class="metric"><span data-i="taskProgress">Task completion</span><strong id="mProgress">0%</strong><div class="progress"><span id="bar"></span></div></article>
+<article class="metric"><span data-i="openTasks">Open tasks</span><strong id="mOpen">0</strong><small data-i="tasksRemaining">Still in progress or planned</small></article>
+<article class="metric"><span data-i="filesInView">Imported files</span><strong id="mFiles">0</strong><small data-i="sessionOnly">Current browser session</small></article>
+<article class="metric"><span data-i="testRecords">Test records</span><strong id="mTests">0</strong><small data-i="manualEvidence">Manually recorded evidence</small></article>
+</div>
+<div class="overview-grid"><div class="panel"><div class="panel-top"><h2 data-i="nextTasks">Next tasks</h2><button type="button" class="ghost" data-go="tasks" data-i="viewAll">View all ↗</button></div><div id="nextTasks"></div></div><div class="panel"><div class="panel-top"><h2 data-i="releaseReview">Review snapshot</h2><button class="ghost" type="button" data-go="review" data-i="openReview">Open review ↗</button></div><div id="reviewSnapshot"></div></div></div>
+</section>
+<section id="files" class="page" hidden>
+<div class="panel-top"><div><h2 data-i="fileBrowser">File browser</h2><p data-i="fileHint">Read-only, explicitly selected files. Sensitive file names and common generated folders are excluded.</p></div><button class="secondary" type="button" id="attachFolder" data-i="attachFolder">Attach folder</button></div>
+<div id="fileNotice" class="notice"></div><div class="file-grid"><section class="panel file-list"><label for="search" data-i="filterFiles">Filter files</label><input id="search" type="search" placeholder="Search path…" data-placeholder="search"><div id="fileList"></div></section><section class="panel preview"><div class="panel-top"><h3 id="fileTitle" data-i="filePreview">File preview</h3><span class="tag" data-i="readonly">READ ONLY</span></div><pre id="fileContent"></pre></section></div>
+</section>
+<section id="tasks" class="page" hidden><div class="panel-top"><div><h2 data-i="taskBoard">Task board</h2><p data-i="taskHint">Plan, prioritize and move your work forward.</p></div></div>
+<form class="inline-form panel" id="taskForm"><label class="sr-only" for="taskText" data-i="newTask">New task</label><input id="taskText" maxlength="500" required placeholder="What needs to be done?" data-placeholder="taskPlaceholder"><button class="primary" type="submit" data-i="addTask">Add task</button></form>
+<div class="board"><div class="column"><h3 class="column-title"><i></i><span data-i="todo">To do</span><span id="todoCount" class="count">0</span></h3><div id="todoList"></div></div><div class="column doing"><h3 class="column-title"><i></i><span data-i="doing">In progress</span><span id="doingCount" class="count">0</span></h3><div id="doingList"></div></div><div class="column done"><h3 class="column-title"><i></i><span data-i="done">Done</span><span id="doneCount" class="count">0</span></h3><div id="doneList"></div></div></div>
+</section>
+<section id="review" class="page" hidden><div class="panel-top"><div><h2 data-i="reviewTitle">Review changes</h2><p data-i="reviewHint">Paste a unified diff from your project. DevFlow never executes or applies it.</p></div></div>
+<section class="panel"><div class="panel-top"><h3 data-i="importDiff">Import diff</h3><span class="tag" data-i="manual">MANUAL</span></div><form id="diffForm"><label for="diffText" data-i="diffLabel">Unified diff</label><textarea id="diffText" rows="9" maxlength="100000" spellcheck="false" placeholder="Paste git diff output here…" data-placeholder="diffPlaceholder"></textarea><div class="form-footer"><button type="submit" class="primary" data-i="saveDiff">Save diff</button><button id="clearDiff" class="ghost" type="button" data-i="clear">Clear</button><span id="diffStats"></span></div></form></section>
+<section class="panel"><div class="panel-top"><h3 data-i="notes">Review notes</h3></div><form id="noteForm"><label for="noteText" class="sr-only" data-i="noteLabel">Review note</label><textarea id="noteText" maxlength="4000" rows="3" required placeholder="Capture a decision, issue, or follow-up…" data-placeholder="notePlaceholder"></textarea><button type="submit" class="primary" data-i="addNote">Add note</button></form><div id="noteList" class="records"></div></section></section>
+<section id="tests" class="page" hidden><div class="panel-top"><div><h2 data-i="testTitle">Test evidence</h2><p data-i="testHint">Keep a record of tests you ran yourself. Outcomes are user-reported, not verified automatically.</p></div></div>
+<section class="panel"><form id="testForm"><label for="testOutcome" data-i="outcome">Outcome</label><select id="testOutcome"><option value="pass" data-i="pass">Passed</option><option value="fail" data-i="fail">Failed</option><option value="unknown" data-i="unknown">Not verified</option></select><label for="testText" data-i="output">Test summary or output</label><textarea id="testText" required rows="5" maxlength="15000" placeholder="Paste test result or summary…" data-placeholder="testPlaceholder"></textarea><button type="submit" class="primary" data-i="addTest">Record evidence</button></form></section><div id="testList" class="records"></div></section>
+</section>
+</main></div>
+<div id="status" role="status" aria-live="polite" class="toast" hidden></div>
+<dialog id="projectDialog"><form id="projectForm"><h2 data-i="newProject">New project</h2><label for="projectName" data-i="projectName">Project name</label><input id="projectName" maxlength="80" required autocomplete="off"><div class="form-footer"><button id="cancelProject" class="ghost" type="button" data-i="cancel">Cancel</button><button class="primary" type="submit" data-i="create">Create project</button></div></form></dialog>
+<dialog id="removeDialog"><form id="removeForm"><h2 data-i="removeTitle">Remove this workspace?</h2><p data-i="removeHint">Saved tasks, notes, diff and tests will be removed locally. Source files are not affected.</p><div class="form-footer"><button id="cancelRemove" class="ghost" type="button" data-i="cancel">Cancel</button><button class="danger" type="submit" data-i="removeConfirm">Remove workspace</button></div></form></dialog>
+<script type="module" src="/src/app.mjs"></script></body>
+</html>
