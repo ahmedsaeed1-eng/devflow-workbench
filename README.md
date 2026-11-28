@@ -4,7 +4,7 @@
 
 > **Version 0.1.0** · MIT license · Node.js 20+ · Local browser workspace
 
-[![GitHub stars](https://img.shields.io/github/stars/ahmedsaeed1-eng/devflow-workbench?style=flat&logo=github&label=Stars)](https://github.com/ahmedsaeed1-eng/devflow-workbench/stargazers)
+[![Local app tests](https://github.com/ahmedsaeed1-eng/devflow-workbench/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/ahmedsaeed1-eng/devflow-workbench/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush) [![GitHub stars](https://img.shields.io/github/stars/ahmedsaeed1-eng/devflow-workbench?style=flat&logo=github&label=Stars)](https://github.com/ahmedsaeed1-eng/devflow-workbench/stargazers) [![MIT license](https://img.shields.io/badge/license-MIT-25857d?style=flat-square)](LICENSE) [![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-43853d?style=flat-square&logo=node.js&logoColor=white)](package.json)
 
 **Inspect. Plan. Review. Export.** A release-review workspace that keeps source files read-only and organizes your own notes, task status and test evidence.
 
@@ -31,6 +31,19 @@ does not execute project code, and sends nothing to an external service.
 | Markdown export | Portable project tasks, review notes, evidence and imported diff |
 | Localization | English and Arabic, including right-to-left layout |
 | Local persistence | Saved metadata and notes in browser storage; source files only in the current session |
+
+## Package installation
+
+After the maintainer's npm release is published, the packaged local app can
+be started directly through its existing loopback-only server:
+
+```sh
+npx --yes devflow-workbench@0.1.0
+```
+
+Or install it with `npm install -g devflow-workbench@0.1.0` and run
+`devflow-workbench`. Open the local URL printed by the server and stop it
+with Ctrl+C. This is a standalone local web app, not an MCP server.
 
 ## Quick start
 
