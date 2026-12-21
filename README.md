@@ -28,7 +28,7 @@ does not execute project code, and sends nothing to an external service.
 | Change review | Manually imported unified diff with per-diff additions, removals and file counts |
 | Review notes | Record decisions or follow-up items |
 | Test evidence | Record a result and paste a human-supplied test summary |
-| Markdown export | Portable project tasks, review notes, evidence and imported diff |
+| Markdown export | Review snapshot with open task and recorded test counts, followed by tasks, notes, evidence and imported diff |
 | Localization | English and Arabic, including right-to-left layout |
 | Local persistence | Saved metadata and notes in browser storage; source files only in the current session |
 

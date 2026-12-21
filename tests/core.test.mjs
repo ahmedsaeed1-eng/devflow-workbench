@@ -32,3 +32,19 @@ test('plain multi-file diffs do not count file headers as changes and preserve c
  const p=newProject('Diff');p.diff=diff;
  assert.equal(readState(JSON.stringify({projects:[p]})).projects[0].diff,diff);
 });
+
+test('Markdown snapshot distinguishes absent, unknown and failed manual evidence',()=>{
+ const p=newProject('Release review');
+ assert.ok(markdown(p).includes('## Review snapshot\n- Tasks: 0/0 complete; 0 open.\n- No test evidence recorded.'));
+ p.tasks=[{text:'Finish documentation',state:'todo'},{text:'Add checks',state:'done'}];
+ p.tests=[
+  {text:'Server smoke succeeded',outcome:'pass'},
+  {text:'Browser smoke unavailable',outcome:'unknown'},
+  {text:'Import regression',outcome:'fail'}
+ ];
+ const exported=markdown(p);
+ assert.ok(exported.includes('- Tasks: 1/2 complete; 1 open.'));
+ assert.ok(exported.includes('- Recorded test evidence: 1 pass, 1 fail, 1 unknown.'));
+ assert.ok(exported.includes('this export does not run tests.'));
+ assert.ok(exported.indexOf('## Review snapshot')<exported.indexOf('## Tasks'));
+});

@@ -74,6 +74,20 @@ function inline(v){return v.replace(/\r?\n/g,' ').replace(/[\\`*_\[\]<>]/g,'\\$&
 function block(v){const runs=(v.match(/`+/g)||[]).map(s=>s.length);const fence='`'.repeat(Math.max(3,...runs.map(n=>n+1)));return fence+'\n'+v+'\n'+fence;}
 export function markdown(project){
   const stats=summarizeDiff(project.diff);
-  return ['# '+inline(project.name),'','## Tasks',...(project.tasks.length?project.tasks.map(t=>'- ['+(t.state==='done'?'x':' ')+'] '+inline(t.text)+' ('+t.state+')'):['- No tasks recorded.']),'','## Review notes',...(project.notes.length?project.notes.map(n=>block(n.text)):['No review notes recorded.']),'','## Test evidence',...(project.tests.length?project.tests.map(t=>'### '+t.outcome.toUpperCase()+'\n\n'+block(t.text)):['No test evidence recorded.']),'','## Imported diff',project.diff?('Files: '+stats.files+' · Added: '+stats.added+' · Removed: '+stats.removed+'\n\n'+block(project.diff)):'No diff recorded.',''].join('\n');
+  const tasks=progress(project);
+  const outcomes={pass:0,fail:0,unknown:0};
+  for(const test of project.tests) {
+    if(test.outcome==='pass'||test.outcome==='fail') outcomes[test.outcome]++;
+    else outcomes.unknown++;
+  }
+  const summary=[
+    '## Review snapshot',
+    `- Tasks: ${tasks.done}/${tasks.total} complete; ${tasks.total-tasks.done} open.`,
+    project.tests.length
+      ? `- Recorded test evidence: ${outcomes.pass} pass, ${outcomes.fail} fail, ${outcomes.unknown} unknown.`
+      : '- No test evidence recorded.',
+    '- Test evidence is manually recorded; this export does not run tests.'
+  ];
+  return ['# '+inline(project.name),'',...summary,'','## Tasks',...(project.tasks.length?project.tasks.map(t=>'- ['+(t.state==='done'?'x':' ')+'] '+inline(t.text)+' ('+t.state+')'):['- No tasks recorded.']),'','## Review notes',...(project.notes.length?project.notes.map(n=>block(n.text)):['No review notes recorded.']),'','## Test evidence',...(project.tests.length?project.tests.map(t=>'### '+t.outcome.toUpperCase()+'\n\n'+block(t.text)):['No test evidence recorded.']),'','## Imported diff',project.diff?('Files: '+stats.files+' · Added: '+stats.added+' · Removed: '+stats.removed+'\n\n'+block(project.diff)):'No diff recorded.',''].join('\n');
 }
 export function progress(project){const total=project?.tasks.length||0;const done=project?.tasks.filter(t=>t.state==='done').length||0;return {total,done,percent:total?Math.round(done*100/total):0};}
